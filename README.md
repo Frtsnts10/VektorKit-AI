@@ -35,6 +35,21 @@ API key hanya dipakai di server (Route Handler `/api/generate` & `/api/refine`) 
 - **Keamanan**: `src/lib/sanitizeSvg.ts` adalah sanitizer *allowlist* (tag & atribut) yang menolak `<script>`, `<foreignObject>`, `on*`, `href`, `style`, `javascript:`, dan `url()` eksternal. Dipakai di server (output AI), di Studio (kode mentah), dan saat memuat data dari `localStorage`.
 - **Persistensi**: proyek terakhir, palet, dan tema disimpan di `localStorage`.
 
+## Aset brand
+
+Logo VektorKit AI (Modular Stack) tersedia di folder `brand/`:
+
+| File | Kegunaan |
+| --- | --- |
+| `vektorkit-icon.svg` | Ikon saja (transparan) |
+| `vektorkit-icon-badge.svg` | Ikon dengan latar gelap membulat (app icon) |
+| `vektorkit-logo-dark.svg` / `vektorkit-logo-light.svg` | Logo lengkap + wordmark untuk latar gelap/terang |
+| `vektorkit-icon-512.png`, `vektorkit-icon-badge-512.png`, `vektorkit-icon-badge-192.png` | Versi PNG |
+| `apple-touch-icon-180.png`, `favicon-32.png` | Icon iOS & browser |
+| `og-image-1200x630.png` | Gambar preview saat link dibagikan |
+
+Favicon aplikasi dilayani otomatis dari `src/app/icon.svg` dan `src/app/apple-icon.png`. SVG logo lengkap memakai font Plus Jakarta Sans; gunakan PNG atau konversi teks ke path bila font tidak terpasang.
+
 ## Struktur
 
 ```
@@ -42,6 +57,8 @@ src/app/api/{generate,refine}/route.ts   Endpoint AI (validasi, sanitasi, fallba
 src/lib/                                  aiClient, sanitizeSvg, svgBuilder, exports, downloadSvg, mock
 src/components/                           Header, PromptGeneratorBar, ConceptCard, StudioEditorModal, CodeViewerModal, Toast
 src/data/, src/types/                     Palet, gaya, konsep awal, tipe
+src/app/icon.svg, apple-icon.png          Favicon & icon aplikasi
+brand/                                    Aset logo siap unduh
 ```
 
 ## Skrip
@@ -56,6 +73,7 @@ npm run start
 
 1. Push repo ke GitHub, lalu **Import Project** di [vercel.com/new](https://vercel.com/new).
 2. Tambahkan environment variable (`GEMINI_API_KEY` dan/atau `ANTHROPIC_API_KEY`) di *Project Settings → Environment Variables*.
-3. Deploy. Route AI berjalan sebagai Serverless Function dengan `maxDuration = 60`.
+3. Framework terdeteksi otomatis sebagai Next.js (tidak perlu mengubah Build Command). Jika ingin situs bisa dibuka publik, nonaktifkan *Deployment Protection* (SSO) di *Project Settings*.
+4. Deploy. Route AI berjalan sebagai Serverless Function dengan `maxDuration = 60`.
 
 > Catatan: SVG *full lockup* memakai elemen `<text>`; pasang font wordmark yang dipilih (atau konversi teks ke path) bila SVG dipakai di luar browser.
