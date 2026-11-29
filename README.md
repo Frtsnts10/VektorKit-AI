@@ -23,7 +23,7 @@ Tanpa API key, aplikasi berjalan dalam **Mode Demo** (konsep contoh bawaan + rev
 
 | Variabel | Keterangan |
 | --- | --- |
-| `GEMINI_API_KEY` | Key Google Gemini (default model `gemini-2.5-flash`, ubah via `GEMINI_MODEL`) |
+| `GEMINI_API_KEY` | Key Google Gemini (default model `gemini-3.8-flash`, ubah via `GEMINI_MODEL`) |
 | `ANTHROPIC_API_KEY` | Key Anthropic (default model `claude-sonnet-5-5`, ubah via `ANTHROPIC_MODEL`) |
 | `AI_PROVIDER` | Opsional: `gemini` atau `anthropic` bila kedua key terisi |
 
