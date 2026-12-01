@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { generateConcepts, getProvider } from '@/lib/aiClient';
+import { formatAiError, generateConcepts, getProvider } from '@/lib/aiClient';
 import { mockConcepts } from '@/lib/mock';
 import { cleanInnerSvg } from '@/lib/sanitizeSvg';
 import { LIMITS, STYLE_IDS } from '@/data/styles';
@@ -37,10 +37,8 @@ export async function POST(req: Request) {
       : await generateConcepts({ brandName, description, style });
   } catch (e) {
     console.error('[generate]', e);
-    return NextResponse.json(
-      { error: 'Gagal menghubungi layanan AI. Periksa API key/kuota lalu coba lagi.' },
-      { status: 502 },
-    );
+    const { message, status } = formatAiError(e);
+    return NextResponse.json({ error: message }, { status });
   }
 
   const valid = raw

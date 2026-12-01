@@ -1,7 +1,16 @@
 import 'server-only';
 import Anthropic from '@anthropic-ai/sdk';
-import { GoogleGenAI, Type } from '@google/genai';
+import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
 import type { VisualStyle } from '@/types/logo';
+
+const GEMINI_FALLBACK_MODELS = [
+  'gemini-3.8-flash',
+  'gemini-3.6-flash',
+  'gemini-3.5-flash',
+] as const;
+
+const TOTAL_DEADLINE_MS = 52_000;
+const PER_ATTEMPT_TIMEOUT_MS = 22_000;
 
 export type Provider = 'gemini' | 'anthropic';
 
@@ -91,6 +100,79 @@ const REFINE_JSON_SCHEMA = {
   required: ['innerSvg', 'changeSummary'],
 } as const;
 
+function getErrorStatus(err: unknown): number | null {
+  if (!err || typeof err !== 'object') return null;
+  const e = err as Record<string, unknown>;
+  if (typeof e.status === 'number') return e.status;
+  if (typeof e.code === 'number') return e.code;
+  const msg = typeof e.message === 'string' ? e.message : '';
+  const m = msg.match(/"code"\s*:\s*(\d{3})/) ?? msg.match(/\b(401|403|404|429|500|502|503|504)\b/);
+  return m ? Number(m[1]) : null;
+}
+
+function isTimeoutError(err: unknown): boolean {
+  if (!err || typeof err !== 'object') return false;
+  const e = err as Record<string, unknown>;
+  const name = typeof e.name === 'string' ? e.name : '';
+  const msg = typeof e.message === 'string' ? e.message : '';
+  return name === 'TimeoutError' || name === 'AbortError' || /timed?\s*out|aborted/i.test(msg);
+}
+
+function isRetryableGeminiError(err: unknown): boolean {
+  if (isTimeoutError(err)) return true;
+  const status = getErrorStatus(err);
+  if (status !== null) {
+    return status === 404 || status === 429 || status === 500 || status === 502 || status === 503 || status === 504;
+  }
+  const msg = err instanceof Error ? err.message : String(err);
+  return /UNAVAILABLE|OVERLOADED|RESOURCE_EXHAUSTED|high demand|try again later/i.test(msg);
+}
+
+export function formatAiError(err: unknown): { message: string; status: number } {
+  if (isTimeoutError(err)) {
+    return {
+      status: 504,
+      message: 'Permintaan ke layanan AI terlalu lama (timeout). Silakan coba lagi.',
+    };
+  }
+  const status = getErrorStatus(err);
+  const msg = err instanceof Error ? err.message : String(err);
+  if (status === 503 || /UNAVAILABLE|OVERLOADED|high demand/i.test(msg)) {
+    return {
+      status: 503,
+      message: 'Server AI sedang sibuk (high demand). Silakan coba lagi beberapa saat.',
+    };
+  }
+  if (status === 429 || /RESOURCE_EXHAUSTED|rate.?limit|quota/i.test(msg)) {
+    return {
+      status: 429,
+      message: 'Kuota atau batas permintaan API AI sedang tercapai. Coba lagi sebentar.',
+    };
+  }
+  if (status === 401 || status === 403 || /API_KEY_INVALID|authentication|permission/i.test(msg)) {
+    return {
+      status: 502,
+      message: 'API key AI tidak valid atau tidak memiliki izin. Periksa konfigurasi environment.',
+    };
+  }
+  return {
+    status: 502,
+    message: 'Gagal menghubungi layanan AI. Periksa API key/kuota lalu coba lagi.',
+  };
+}
+
+function getGeminiModelCandidates(): string[] {
+  const configured = process.env.GEMINI_MODEL?.trim();
+  const list = configured
+    ? [configured, ...GEMINI_FALLBACK_MODELS]
+    : [...GEMINI_FALLBACK_MODELS];
+  return Array.from(new Set(list));
+}
+
+function supportsThinkingLevel(model: string): boolean {
+  return /^gemini-(3\.[689]|4)/i.test(model);
+}
+
 async function callGemini(
   system: string,
   user: string,
@@ -126,17 +208,44 @@ async function callGemini(
           required: ['innerSvg', 'changeSummary'],
         };
 
-  const res = await ai.models.generateContent({
-    model: process.env.GEMINI_MODEL || 'gemini-3.8-flash',
-    contents: user,
-    config: {
-      systemInstruction: system,
-      responseMimeType: 'application/json',
-      responseSchema,
-      temperature: 0.9,
-    },
-  });
-  return JSON.parse(res.text ?? '');
+  const models = getGeminiModelCandidates();
+  const deadline = Date.now() + TOTAL_DEADLINE_MS;
+  let lastError: unknown;
+
+  for (let i = 0; i < models.length; i++) {
+    const model = models[i];
+    const remaining = deadline - Date.now();
+    if (remaining <= 2000) break;
+
+    const timeoutMs = Math.min(PER_ATTEMPT_TIMEOUT_MS, remaining);
+    try {
+      const res = await ai.models.generateContent({
+        model,
+        contents: user,
+        config: {
+          systemInstruction: system,
+          responseMimeType: 'application/json',
+          responseSchema,
+          temperature: 0.9,
+          abortSignal: AbortSignal.timeout(timeoutMs),
+          ...(supportsThinkingLevel(model)
+            ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } }
+            : {}),
+        },
+      });
+      return JSON.parse(res.text ?? '');
+    } catch (err) {
+      lastError = err;
+      const hasNext = i < models.length - 1;
+      if (hasNext && isRetryableGeminiError(err)) {
+        console.warn(`[gemini] model ${model} gagal (${getErrorStatus(err) ?? 'timeout'}), fallback ke ${models[i + 1]}`);
+        continue;
+      }
+      throw err;
+    }
+  }
+
+  throw lastError ?? new Error('Semua model Gemini gagal merespons.');
 }
 
 async function callAnthropic(
