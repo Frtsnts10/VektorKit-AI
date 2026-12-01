@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getProvider, refineSvg } from '@/lib/aiClient';
+import { formatAiError, getProvider, refineSvg } from '@/lib/aiClient';
 import { mockRefine } from '@/lib/mock';
 import { cleanInnerSvg, sanitizeSvg } from '@/lib/sanitizeSvg';
 import { LIMITS } from '@/data/styles';
@@ -36,10 +36,8 @@ export async function POST(req: Request) {
       : await refineSvg({ brandName, currentInnerSvg: safeCurrent, instruction });
   } catch (e) {
     console.error('[refine]', e);
-    return NextResponse.json(
-      { error: 'Gagal menghubungi layanan AI. Periksa API key/kuota lalu coba lagi.' },
-      { status: 502 },
-    );
+    const { message, status } = formatAiError(e);
+    return NextResponse.json({ error: message }, { status });
   }
 
   const innerSvg = cleanInnerSvg(result.innerSvg);
