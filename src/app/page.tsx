@@ -137,7 +137,7 @@ export default function Home() {
     <div className="flex min-h-screen flex-col lg:h-dvh lg:overflow-hidden">
       <Header theme={theme} onToggleTheme={toggleTheme} />
 
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-4 px-4 py-5 lg:min-h-0 lg:overflow-hidden">
+      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-4 px-4 py-5 lg:min-h-0 lg:justify-center lg:overflow-hidden">
         <section className="shrink-0">
           <h1 className="font-[family-name:var(--font-jakarta)] text-xl font-extrabold tracking-tight sm:text-2xl">
             Rancang identitas vektor dalam hitungan menit
