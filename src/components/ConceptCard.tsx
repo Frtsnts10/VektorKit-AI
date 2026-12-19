@@ -16,7 +16,7 @@ interface Props {
 }
 
 const btn =
-  'inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800';
+  'inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800';
 
 export function ConceptCard({ item, colors, theme, onEdit, onCode, notify }: Props) {
   const { concept, wordmark } = item;
@@ -34,8 +34,8 @@ export function ConceptCard({ item, colors, theme, onEdit, onCode, notify }: Pro
   };
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900/50">
-      <div className="flex items-center justify-between px-4 pt-4">
+    <article className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm lg:min-h-0 lg:max-h-full dark:border-slate-800 dark:bg-slate-900/50">
+      <div className="flex shrink-0 items-center justify-between px-4 pt-3">
         <div>
           <div className="text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
             {concept.number}
@@ -50,21 +50,21 @@ export function ConceptCard({ item, colors, theme, onEdit, onCode, notify }: Pro
       </div>
 
       <div
-        className={`dot-grid m-4 flex min-h-40 items-center justify-center rounded-xl border border-slate-200 p-6 dark:border-slate-800 ${
+        className={`dot-grid mx-4 my-2.5 flex min-h-24 shrink-0 items-center justify-center rounded-xl border border-slate-200 p-3 dark:border-slate-800 ${
           theme === 'dark' ? 'bg-slate-950' : 'bg-slate-50'
         }`}
       >
         <LogoPreview inner={concept.innerSvg} colors={colors} wordmark={wordmark} theme={theme} variant="full" size={64} />
       </div>
 
-      <div className="px-4">
-        <div className="mb-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300">
+      <div className="shrink-0 px-4">
+        <div className="mb-1 text-xs font-semibold text-slate-600 dark:text-slate-300">
           Uji Keterbacaan Ukuran Kecil
         </div>
         <SizeStrip inner={concept.innerSvg} colors={colors} wordmark={wordmark} theme={theme} />
       </div>
 
-      <div className="space-y-2 px-4 pt-4 text-sm">
+      <div className="no-scrollbar max-h-48 min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain px-4 pt-3 text-sm leading-relaxed">
         <p>
           <span className="font-semibold">Filosofi. </span>
           <span className="text-slate-600 dark:text-slate-300">{concept.philosophy}</span>
@@ -75,11 +75,11 @@ export function ConceptCard({ item, colors, theme, onEdit, onCode, notify }: Pro
         </p>
       </div>
 
-      <div className="mt-auto space-y-2 p-4">
+      <div className="mt-auto shrink-0 space-y-1.5 p-3.5 pt-2.5">
         <button
           type="button"
           onClick={onEdit}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-500"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-indigo-500"
         >
           <Pencil className="h-4 w-4" /> Edit di Studio
         </button>

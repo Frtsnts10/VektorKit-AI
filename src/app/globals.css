@@ -34,6 +34,14 @@ body {
   scrollbar-color: rgb(100 116 139 / 0.5) transparent;
 }
 
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 .skeleton {
   animation: pulse-soft 1.4s ease-in-out infinite;
 }

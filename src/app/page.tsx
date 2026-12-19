@@ -134,30 +134,32 @@ export default function Home() {
   const coding = items.find((i) => i.concept.id === codeId) ?? null;
 
   return (
-    <div className="min-h-screen">
-      <Header
-        theme={theme}
-        onToggleTheme={toggleTheme}
-        paletteId={paletteId}
-        onPalette={setPaletteId}
-        custom={custom}
-        onCustom={setCustom}
-      />
+    <div className="flex min-h-screen flex-col lg:h-dvh lg:overflow-hidden">
+      <Header theme={theme} onToggleTheme={toggleTheme} />
 
-      <main className="mx-auto max-w-6xl space-y-6 px-4 py-6">
-        <section>
-          <h1 className="font-[family-name:var(--font-jakarta)] text-2xl font-extrabold tracking-tight sm:text-3xl">
+      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-4 px-4 py-5 lg:min-h-0 lg:overflow-hidden">
+        <section className="shrink-0">
+          <h1 className="font-[family-name:var(--font-jakarta)] text-xl font-extrabold tracking-tight sm:text-2xl">
             Rancang identitas vektor dalam hitungan menit
           </h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+          <p className="mt-0.5 text-xs text-slate-600 sm:text-sm dark:text-slate-400">
             Generate dengan AI, edit real-time, uji di ukuran kecil, lalu ekspor SVG/JSX siap pakai.
           </p>
         </section>
 
-        <PromptGeneratorBar form={form} onChange={setForm} onGenerate={generate} loading={loading} />
+        <PromptGeneratorBar
+          form={form}
+          onChange={setForm}
+          onGenerate={generate}
+          loading={loading}
+          paletteId={paletteId}
+          onPalette={setPaletteId}
+          custom={custom}
+          onCustom={setCustom}
+        />
 
         {demoMode && (
-          <div className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-50 p-3 text-xs text-amber-900 dark:bg-amber-950/50 dark:text-amber-200">
+          <div className="flex shrink-0 items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-50 p-2.5 text-xs text-amber-900 dark:bg-amber-950/50 dark:text-amber-200">
             <Info className="mt-0.5 h-4 w-4 shrink-0" />
             <span>
               <strong>Mode Demo:</strong> hasil ini contoh bawaan karena <code>GEMINI_API_KEY</code> / <code>ANTHROPIC_API_KEY</code> belum diatur di <code>.env.local</code>.
@@ -165,7 +167,7 @@ export default function Home() {
           </div>
         )}
 
-        <section aria-busy={loading} className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <section aria-busy={loading} className="grid gap-4 md:grid-cols-2 lg:min-h-0 lg:grid-cols-3">
           {loading
             ? [0, 1, 2].map((i) => <ConceptSkeleton key={i} />)
             : items.map((item) => (
