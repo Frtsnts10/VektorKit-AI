@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { rateLimited } from '@/lib/rateLimit';
 import { formatAiError, getProvider, refineSvg } from '@/lib/aiClient';
 import { mockRefine } from '@/lib/mock';
 import { cleanInnerSvg, sanitizeSvg } from '@/lib/sanitizeSvg';
@@ -7,6 +8,8 @@ import { LIMITS } from '@/data/styles';
 export const maxDuration = 60;
 
 export async function POST(req: Request) {
+  if (rateLimited(req))
+    return NextResponse.json({ error: 'Terlalu banyak permintaan. Coba lagi sebentar.' }, { status: 429 });
   let body: unknown;
   try {
     body = await req.json();
