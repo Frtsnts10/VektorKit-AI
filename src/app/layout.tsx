@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono, Plus_Jakarta_Sans, Space_Grotesk } from "next/font/google";
+import "velune-ui/styles.css";
+import { ToastProvider } from "velune-ui";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
@@ -26,7 +28,7 @@ export const metadata: Metadata = {
 };
 
 // Terapkan tema sebelum hydrate agar tidak berkedip.
-const themeScript = `try{var t=localStorage.getItem('vk-theme');if(!t){t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}document.documentElement.classList.toggle('dark',t==='dark')}catch(e){document.documentElement.classList.add('dark')}`;
+const themeScript = `try{var t=localStorage.getItem('vk-theme');if(!t){t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'}document.documentElement.classList.toggle('dark',t==='dark');document.documentElement.dataset.theme=t}catch(e){document.documentElement.classList.add('dark')}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -39,7 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="min-h-full bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-        {children}
+        <ToastProvider>{children}</ToastProvider>
       </body>
     </html>
   );

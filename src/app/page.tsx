@@ -92,6 +92,7 @@ export default function Home() {
     const next: ThemeMode = theme === 'dark' ? 'light' : 'dark';
     setTheme(next);
     document.documentElement.classList.toggle('dark', next === 'dark');
+    document.documentElement.dataset.theme = next;
     try {
       localStorage.setItem('vk-theme', next);
     } catch {
