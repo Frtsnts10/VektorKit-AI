@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { IconButton } from 'velune-ui';
 import { Moon, Palette as PaletteIcon, Sun } from 'lucide-react';
 import { PALETTES } from '@/data/palettes';
 import type { PaletteId, ThemeMode } from '@/types/logo';
@@ -81,14 +82,9 @@ export function Header({ theme, onToggleTheme, paletteId, onPalette, custom, onC
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={onToggleTheme}
-            aria-label={theme === 'dark' ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-100 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
-          >
+          <IconButton label={theme === 'dark' ? 'Ganti ke mode terang' : 'Ganti ke mode gelap'} onClick={onToggleTheme}>
             {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-          </button>
+          </IconButton>
         </div>
       </div>
     </header>

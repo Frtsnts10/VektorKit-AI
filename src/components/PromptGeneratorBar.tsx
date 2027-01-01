@@ -1,6 +1,7 @@
 'use client';
 
-import { Loader2, Sparkles } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
+import { Button, Input } from 'velune-ui';
 import { EXAMPLES, LIMITS, STYLES } from '@/data/styles';
 import type { VisualStyle } from '@/types/logo';
 
@@ -17,9 +18,6 @@ interface Props {
   loading: boolean;
 }
 
-const input =
-  'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 dark:border-slate-700 dark:bg-slate-900';
-
 export function PromptGeneratorBar({ form, onChange, onGenerate, loading }: Props) {
   const canGo = form.brandName.trim() && form.description.trim() && !loading;
   return (
@@ -31,26 +29,20 @@ export function PromptGeneratorBar({ form, onChange, onGenerate, loading }: Prop
       className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-800 dark:bg-slate-900/50"
     >
       <div className="grid gap-3 md:grid-cols-[1fr_2fr]">
-        <label className="block text-sm">
-          <span className="mb-1 block font-medium">Nama Brand</span>
-          <input
-            className={input}
+        <Input
+            label="Nama Brand"
             value={form.brandName}
             maxLength={LIMITS.brandName}
             placeholder="contoh: RakitStack"
             onChange={(e) => onChange({ ...form, brandName: e.target.value })}
           />
-        </label>
-        <label className="block text-sm">
-          <span className="mb-1 block font-medium">Deskripsi Singkat / Konsep</span>
-          <input
-            className={input}
+        <Input
+            label="Deskripsi Singkat / Konsep"
             value={form.description}
             maxLength={LIMITS.description}
             placeholder="contoh: Platform rekomendasi tech stack untuk developer pemula"
             onChange={(e) => onChange({ ...form, description: e.target.value })}
           />
-        </label>
       </div>
 
       <div className="mt-3">
@@ -90,14 +82,9 @@ export function PromptGeneratorBar({ form, onChange, onGenerate, loading }: Prop
             </button>
           ))}
         </div>
-        <button
-          type="submit"
-          disabled={!canGo}
-          className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+        <Button type="submit" variant="primary" disabled={!canGo} loading={loading} leftIcon={<Sparkles className="h-4 w-4" />}>
           {loading ? 'AI sedang merancang…' : 'Generate 3 Konsep dengan AI'}
-        </button>
+        </Button>
       </div>
     </form>
   );
