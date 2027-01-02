@@ -31,8 +31,8 @@ export function CodeViewerModal({ item, colors, theme, onClose, notify }: Props)
   ];
 
   return (
-    <Modal title={`Kode — ${item.concept.title}`} onClose={onClose}>
-      <div className="p-4">
+    <Modal title={`Kode: ${item.concept.title}`} onClose={onClose}>
+      <div>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <Tabs label="Format kode" size="sm" items={tabs.map((t) => ({ value: t.id, label: t.label }))} value={tab} onChange={(v) => setTab(v as Tab)} />
           <div className="flex gap-2">
@@ -59,11 +59,11 @@ export function CodeViewerModal({ item, colors, theme, onClose, notify }: Props)
             )}
           </div>
         </div>
-        <pre className="max-h-[55vh] overflow-auto rounded-lg bg-slate-950 p-4 font-[family-name:var(--font-mono-brand)] text-xs leading-relaxed text-slate-200">
+        <pre className="max-h-[55vh] overflow-auto rounded-lg border border-line bg-canvas p-4 font-mono text-xs leading-relaxed">
           <code>{code}</code>
         </pre>
         {tab !== 'jsx' && (
-          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-2 text-xs text-ink-2">
             Wordmark memakai font {item.wordmark.fontFamily}. Pasang font tersebut (atau ubah ke path) bila SVG dipakai di luar browser.
           </p>
         )}

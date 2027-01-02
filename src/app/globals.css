@@ -5,6 +5,95 @@
 @theme inline {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-mono-brand), ui-monospace, monospace;
+  --font-display: var(--font-jakarta), var(--font-inter), sans-serif;
+  --color-canvas: var(--vk-canvas);
+  --color-panel: var(--vk-panel);
+  --color-line: var(--vk-line);
+  --color-ink: var(--vk-ink);
+  --color-ink-2: var(--vk-ink-2);
+  --color-signal: var(--vk-signal);
+}
+
+/* Token desain, lihat DESIGN.md. Chrome sengaja netral agar warna logo terbaca jujur. */
+:root {
+  --vk-canvas: #e9ebee;
+  --vk-panel: #ffffff;
+  --vk-line: #d3d7dd;
+  --vk-ink: #16181d;
+  --vk-ink-2: #565d69;
+  --vk-signal: #4f46e5;
+}
+:root.dark {
+  --vk-canvas: #141518;
+  --vk-panel: #1c1e22;
+  --vk-line: #34373e;
+  --vk-ink: #eceef1;
+  --vk-ink-2: #a3a9b4;
+  --vk-signal: #a5b4fc;
+}
+
+/* Tema Velune: hasil makeTheme({ color, shape: "sharp", density: "compact", blur: 0, ... }) */
+:root:root, :root [data-theme="light"] {
+  --velune-duo-opacity: 0.55;
+  --velune-accent: #4f46e5;
+  --velune-accent-2: #4f46e5;
+  --velune-on-accent: #ffffff;
+  --velune-on-accent-2: #ffffff;
+  --velune-focus: #4f46e5;
+  --velune-text: var(--vk-ink);
+  --velune-muted: var(--vk-ink-2);
+  --velune-round: 0.35;
+  --velune-pill: 8px;
+  --velune-space: 0.82;
+  --velune-shadow: 0 0 0 1px var(--vk-line);
+  --velune-font: var(--font-inter), system-ui, sans-serif;
+}
+@media (prefers-color-scheme: light) {
+:root:root:not([data-theme="dark"]) {
+  --velune-bg: #e9ebee;
+  --velune-pop: #ffffff;
+}
+:root:root:not([data-theme="dark"]):not([data-velune-blur="off"]) {
+  --velune-glass: #ffffff;
+}
+}
+:root:root[data-theme="light"], :root [data-theme="light"] {
+  --velune-bg: #e9ebee;
+  --velune-pop: #ffffff;
+}
+:root:root[data-theme="light"]:not([data-velune-blur="off"]), :root [data-theme="light"]:not([data-velune-blur="off"]) {
+  --velune-glass: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+:root:root:not([data-theme="light"]) {
+  --velune-duo-opacity: 0.75;
+  --velune-accent: #a5b4fc;
+  --velune-accent-2: #a5b4fc;
+  --velune-on-accent: #14162a;
+  --velune-on-accent-2: #14162a;
+  --velune-focus: #a5b4fc;
+  --velune-bg: #141518;
+  --velune-pop: #1c1e22;
+}
+:root:root:not([data-theme="light"]):not([data-velune-blur="off"]) {
+  --velune-glass: #1c1e22;
+}
+}
+:root:root[data-theme="dark"], :root [data-theme="dark"] {
+  --velune-duo-opacity: 0.75;
+  --velune-accent: #a5b4fc;
+  --velune-accent-2: #a5b4fc;
+  --velune-on-accent: #14162a;
+  --velune-on-accent-2: #14162a;
+  --velune-focus: #a5b4fc;
+  --velune-bg: #141518;
+  --velune-pop: #1c1e22;
+}
+:root:root[data-theme="dark"]:not([data-velune-blur="off"]), :root [data-theme="dark"]:not([data-velune-blur="off"]) {
+  --velune-glass: #1c1e22;
+}
+:root:root:not([data-velune-blur="off"]) {
+  --velune-blur: blur(0px) saturate(1.6);
 }
 
 html {

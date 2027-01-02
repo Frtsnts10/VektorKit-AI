@@ -4,8 +4,8 @@ import { useMemo, useState } from 'react';
 import { Check, RotateCcw, Sparkles, Undo2 } from 'lucide-react';
 import { Alert, Button, ColorPicker, Input, Select, Slider, Tabs, Textarea } from 'velune-ui';
 import { Modal } from '@/components/Modal';
-import { LogoPreview, SizeStrip } from '@/components/LogoPreview';
-import { resolveColors } from '@/data/palettes';
+import { LogoPreview, SizeTest } from '@/components/LogoPreview';
+import { PALETTES, resolveColors } from '@/data/palettes';
 import { LIMITS, REFINE_CHIPS } from '@/data/styles';
 import { cleanInnerSvg } from '@/lib/sanitizeSvg';
 import type { BadgeBg, ConceptItem, FontFamily, Palette, ThemeMode, WordmarkConfig } from '@/types/logo';
@@ -99,45 +99,41 @@ export function StudioEditorModal({ item, palette, theme, onChange, onClose, not
       label={text}
       size="sm"
       value={colors[key]}
+      swatches={PALETTES.map((p) => p[theme][key])}
       onChange={(hex) => onChange({ ...item, overrides: { ...item.overrides, [key]: hex } })}
     />
   );
 
   return (
-    <Modal title={`Studio — ${concept.title}`} onClose={onClose} wide>
-      <div className="grid gap-0 lg:grid-cols-[1.1fr_1fr]">
-        {/* Kiri: preview */}
-        <div className="space-y-4 border-b border-slate-200 p-4 lg:border-b-0 lg:border-r dark:border-slate-800">
-          <div
-            className={`dot-grid flex min-h-56 items-center justify-center rounded-xl border border-slate-200 p-8 dark:border-slate-800 ${
-              theme === 'dark' ? 'bg-slate-950' : 'bg-slate-50'
-            }`}
-          >
+    <Modal title={`Studio: ${concept.title}`} onClose={onClose} wide>
+      <div className="grid gap-x-8 gap-y-4 lg:grid-cols-[1.1fr_1fr] lg:grid-rows-[auto_1fr]">
+        {/* Pratinjau tetap terlihat saat kontrol digulir */}
+        <div className="sticky top-0 z-10 bg-panel pb-2 lg:static lg:pb-0">
+          <div className="dot-grid flex min-h-32 items-center justify-center rounded-lg border border-line bg-canvas p-6 lg:min-h-80">
             <LogoPreview inner={previewInner} colors={colors} wordmark={wordmark} theme={theme} variant="full" size={96} />
           </div>
-          <SizeStrip inner={previewInner} colors={colors} wordmark={wordmark} theme={theme} />
           {tab === 'raw' && rawDraft !== null && (
-            <p className="text-xs text-amber-600 dark:text-amber-400">Pratinjau draf kode — belum diterapkan.</p>
+            <p className="mt-2 text-xs text-amber-700 dark:text-amber-400">Pratinjau draf kode, belum diterapkan.</p>
           )}
         </div>
 
         {/* Kanan: editor */}
-        <div className="flex min-h-0 flex-col">
-          <div className="border-b border-slate-200 p-2 dark:border-slate-800">
+        <div className="flex min-w-0 flex-col lg:row-span-2">
+          <div>
             <Tabs label="Panel editor" size="sm" items={tabs.map((t) => ({ value: t.id, label: t.label }))} value={tab} onChange={(v) => setTab(v as Tab)} />
           </div>
 
-          <div className="space-y-4 p-4">
+          <div className="space-y-5 pt-5">
             {tab === 'visual' && (
               <>
                 <section>
                   <div className="mb-2 flex items-center justify-between">
-                    <h3 className="text-sm font-bold">Warna</h3>
+                    <h3 className="text-sm font-semibold">Warna</h3>
                     <Button variant="ghost" size="sm" onClick={() => onChange({ ...item, overrides: {} })}>
                       Kembali ke palet
                     </Button>
                   </div>
-                  <div className="grid grid-cols-3 gap-3">
+                  <div className="grid gap-4 sm:grid-cols-2">
                     {swatch('primary', 'Primary')}
                     {swatch('accent', 'Accent')}
                     {swatch('muted', 'Muted')}
@@ -145,7 +141,7 @@ export function StudioEditorModal({ item, palette, theme, onChange, onClose, not
                 </section>
 
                 <section className="space-y-3">
-                  <h3 className="text-sm font-bold">Wordmark</h3>
+                  <h3 className="text-sm font-semibold">Wordmark</h3>
                   <div>
                     <Input
                       label="Teks wordmark"
@@ -288,6 +284,11 @@ export function StudioEditorModal({ item, palette, theme, onChange, onClose, not
             )}
           </div>
         </div>
+
+        <section>
+          <h3 className="mb-2 text-sm font-semibold">Uji ukuran kecil</h3>
+          <SizeTest inner={previewInner} palette={palette} overrides={item.overrides} wordmark={wordmark} />
+        </section>
       </div>
     </Modal>
   );
