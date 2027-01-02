@@ -1,5 +1,6 @@
 'use client';
 
+import { Badge, Button, Card } from 'velune-ui';
 import { Code2, Copy, Download, Pencil, Star } from 'lucide-react';
 import { LogoPreview, SizeStrip } from '@/components/LogoPreview';
 import { buildExports } from '@/lib/exports';
@@ -14,9 +15,6 @@ interface Props {
   onCode: () => void;
   notify: (message: string, kind?: 'success' | 'error') => void;
 }
-
-const btn =
-  'inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 px-2.5 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800';
 
 export function ConceptCard({ item, colors, theme, onEdit, onCode, notify }: Props) {
   const { concept, wordmark } = item;
@@ -34,7 +32,7 @@ export function ConceptCard({ item, colors, theme, onEdit, onCode, notify }: Pro
   };
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900/50">
+    <Card variant="glass" className="flex flex-col overflow-hidden !p-0">
       <div className="flex items-center justify-between px-4 pt-4">
         <div>
           <div className="text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
@@ -43,9 +41,7 @@ export function ConceptCard({ item, colors, theme, onEdit, onCode, notify }: Pro
           <h3 className="text-base font-bold">{concept.title}</h3>
         </div>
         {concept.recommended && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-semibold text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">
-            <Star className="h-3 w-3" /> Rekomendasi
-          </span>
+          <Badge tone="warning"><Star className="mr-1 inline h-3 w-3" />Rekomendasi</Badge>
         )}
       </div>
 
@@ -76,36 +72,20 @@ export function ConceptCard({ item, colors, theme, onEdit, onCode, notify }: Pro
       </div>
 
       <div className="mt-auto space-y-2 p-4">
-        <button
-          type="button"
-          onClick={onEdit}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-500"
-        >
-          <Pencil className="h-4 w-4" /> Edit di Studio
-        </button>
+        <Button variant="primary" fullWidth onClick={onEdit} leftIcon={<Pencil className="h-4 w-4" />}>
+          Edit di Studio
+        </Button>
         <div className="grid grid-cols-2 gap-2">
-          <button type="button" className={btn} onClick={() => copy('icon')}>
-            <Copy className="h-3.5 w-3.5" /> Copy Icon SVG
-          </button>
-          <button type="button" className={btn} onClick={() => copy('full')}>
-            <Copy className="h-3.5 w-3.5" /> Copy Full SVG
-          </button>
-          <button type="button" className={btn} onClick={() => download('full')}>
-            <Download className="h-3.5 w-3.5" /> Download .svg
-          </button>
-          <button type="button" className={btn} onClick={onCode}>
-            <Code2 className="h-3.5 w-3.5" /> Lihat Kode
-          </button>
+          <Button variant="outline" size="sm" onClick={() => copy('icon')} leftIcon={<Copy className="h-3.5 w-3.5" />}>Copy Icon SVG</Button>
+          <Button variant="outline" size="sm" onClick={() => copy('full')} leftIcon={<Copy className="h-3.5 w-3.5" />}>Copy Full SVG</Button>
+          <Button variant="outline" size="sm" onClick={() => download('full')} leftIcon={<Download className="h-3.5 w-3.5" />}>Download .svg</Button>
+          <Button variant="outline" size="sm" onClick={onCode} leftIcon={<Code2 className="h-3.5 w-3.5" />}>Lihat Kode</Button>
         </div>
-        <button
-          type="button"
-          onClick={() => download('icon')}
-          className="w-full text-center text-xs text-slate-500 underline-offset-2 hover:underline dark:text-slate-400"
-        >
+        <Button variant="ghost" size="sm" fullWidth onClick={() => download('icon')}>
           Unduh ikon saja (.svg)
-        </button>
+        </Button>
       </div>
-    </article>
+    </Card>
   );
 }
 

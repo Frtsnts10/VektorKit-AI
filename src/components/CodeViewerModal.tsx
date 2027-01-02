@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { Copy, Download } from 'lucide-react';
+import { Button, Tabs } from 'velune-ui';
 import { Modal } from '@/components/Modal';
 import { buildExports } from '@/lib/exports';
 import { copyText, downloadSvg, slugify } from '@/lib/downloadSvg';
@@ -33,40 +34,28 @@ export function CodeViewerModal({ item, colors, theme, onClose, notify }: Props)
     <Modal title={`Kode — ${item.concept.title}`} onClose={onClose}>
       <div className="p-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-800" role="tablist">
-            {tabs.map((t) => (
-              <button
-                key={t.id}
-                role="tab"
-                aria-selected={tab === t.id}
-                onClick={() => setTab(t.id)}
-                className={`rounded-md px-3 py-1.5 text-xs font-medium ${
-                  tab === t.id ? 'bg-white shadow dark:bg-slate-700' : 'text-slate-500 dark:text-slate-400'
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
+          <Tabs label="Format kode" size="sm" items={tabs.map((t) => ({ value: t.id, label: t.label }))} value={tab} onChange={(v) => setTab(v as Tab)} />
           <div className="flex gap-2">
-            <button
-              type="button"
+            <Button
+              variant="primary"
+              size="sm"
+              leftIcon={<Copy className="h-3.5 w-3.5" />}
               onClick={async () => notify((await copyText(code)) ? 'Kode disalin' : 'Gagal menyalin', 'success')}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500"
             >
-              <Copy className="h-3.5 w-3.5" /> Salin
-            </button>
+              Salin
+            </Button>
             {tab !== 'jsx' && (
-              <button
-                type="button"
+              <Button
+                variant="outline"
+                size="sm"
+                leftIcon={<Download className="h-3.5 w-3.5" />}
                 onClick={() => {
                   downloadSvg(tab === 'icon' ? `${slug}-icon` : `${slug}-logo`, code);
                   notify('File .svg diunduh');
                 }}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium dark:border-slate-700"
               >
-                <Download className="h-3.5 w-3.5" /> .svg
-              </button>
+                .svg
+              </Button>
             )}
           </div>
         </div>

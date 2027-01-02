@@ -49,21 +49,18 @@ export function PromptGeneratorBar({ form, onChange, onGenerate, loading }: Prop
         <span className="mb-1.5 block text-sm font-medium">Gaya Visual</span>
         <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Gaya visual">
           {STYLES.map((s) => (
-            <button
+            <Button
               key={s.id}
               type="button"
+              size="sm"
+              variant={form.style === s.id ? 'primary' : 'outline'}
               role="radio"
               aria-checked={form.style === s.id}
               title={s.hint}
               onClick={() => onChange({ ...form, style: s.id })}
-              className={`rounded-full border px-3 py-1.5 text-xs font-medium transition ${
-                form.style === s.id
-                  ? 'border-indigo-500 bg-indigo-500 text-white'
-                  : 'border-slate-300 text-slate-600 hover:border-indigo-400 dark:border-slate-700 dark:text-slate-300'
-              }`}
             >
               {s.label}
-            </button>
+            </Button>
           ))}
         </div>
       </div>
@@ -72,14 +69,15 @@ export function PromptGeneratorBar({ form, onChange, onGenerate, loading }: Prop
         <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
           <span>Coba contoh:</span>
           {EXAMPLES.map((ex) => (
-            <button
+            <Button
               key={ex.label}
               type="button"
+              size="sm"
+              variant="ghost"
               onClick={() => onChange({ brandName: ex.brandName, description: ex.description, style: ex.style })}
-              className="rounded-md bg-slate-100 px-2 py-1 font-medium text-slate-700 transition hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
             >
               {ex.label}
-            </button>
+            </Button>
           ))}
         </div>
         <Button type="submit" variant="primary" disabled={!canGo} loading={loading} leftIcon={<Sparkles className="h-4 w-4" />}>
