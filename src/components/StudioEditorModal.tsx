@@ -1,7 +1,8 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Check, Loader2, RotateCcw, Sparkles, Undo2 } from 'lucide-react';
+import { Check, RotateCcw, Sparkles, Undo2 } from 'lucide-react';
+import { Alert, Button, ColorPicker, Input, Select, Slider, Tabs, Textarea } from 'velune-ui';
 import { Modal } from '@/components/Modal';
 import { LogoPreview, SizeStrip } from '@/components/LogoPreview';
 import { resolveColors } from '@/data/palettes';
@@ -26,10 +27,6 @@ const BADGES: { id: BadgeBg; label: string }[] = [
   { id: 'rounded', label: 'Kotak Membulat' },
   { id: 'circle', label: 'Lingkaran' },
 ];
-
-const field =
-  'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 dark:border-slate-700 dark:bg-slate-950';
-const label = 'mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300';
 
 export function StudioEditorModal({ item, palette, theme, onChange, onClose, notify }: Props) {
   const [tab, setTab] = useState<Tab>('visual');
@@ -92,22 +89,18 @@ export function StudioEditorModal({ item, palette, theme, onChange, onClose, not
   };
 
   const tabs: { id: Tab; label: string }[] = [
-    { id: 'visual', label: 'Visual & Tipografi' },
+    { id: 'visual', label: 'Visual' },
     { id: 'refine', label: 'AI Refine' },
     { id: 'raw', label: 'Kode SVG' },
   ];
 
   const swatch = (key: 'primary' | 'accent' | 'muted', text: string) => (
-    <label className="flex flex-col items-center gap-1 text-xs">
-      <input
-        type="color"
-        value={colors[key]}
-        onChange={(e) => onChange({ ...item, overrides: { ...item.overrides, [key]: e.target.value } })}
-        className="h-10 w-full cursor-pointer rounded-lg border border-slate-300 bg-transparent p-0.5 dark:border-slate-700"
-        aria-label={`Warna ${text}`}
-      />
-      {text}
-    </label>
+    <ColorPicker
+      label={text}
+      size="sm"
+      value={colors[key]}
+      onChange={(hex) => onChange({ ...item, overrides: { ...item.overrides, [key]: hex } })}
+    />
   );
 
   return (
@@ -130,22 +123,8 @@ export function StudioEditorModal({ item, palette, theme, onChange, onClose, not
 
         {/* Kanan: editor */}
         <div className="flex min-h-0 flex-col">
-          <div className="flex gap-1 border-b border-slate-200 p-2 dark:border-slate-800" role="tablist">
-            {tabs.map((t) => (
-              <button
-                key={t.id}
-                role="tab"
-                aria-selected={tab === t.id}
-                onClick={() => setTab(t.id)}
-                className={`flex-1 rounded-lg px-2 py-2 text-xs font-semibold transition ${
-                  tab === t.id
-                    ? 'bg-indigo-600 text-white'
-                    : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
+          <div className="border-b border-slate-200 p-2 dark:border-slate-800">
+            <Tabs label="Panel editor" size="sm" items={tabs.map((t) => ({ value: t.id, label: t.label }))} value={tab} onChange={(v) => setTab(v as Tab)} />
           </div>
 
           <div className="space-y-4 p-4">
@@ -154,13 +133,9 @@ export function StudioEditorModal({ item, palette, theme, onChange, onClose, not
                 <section>
                   <div className="mb-2 flex items-center justify-between">
                     <h3 className="text-sm font-bold">Warna</h3>
-                    <button
-                      type="button"
-                      onClick={() => onChange({ ...item, overrides: {} })}
-                      className="text-xs text-slate-500 underline-offset-2 hover:underline dark:text-slate-400"
-                    >
+                    <Button variant="ghost" size="sm" onClick={() => onChange({ ...item, overrides: {} })}>
                       Kembali ke palet
-                    </button>
+                    </Button>
                   </div>
                   <div className="grid grid-cols-3 gap-3">
                     {swatch('primary', 'Primary')}
@@ -172,10 +147,8 @@ export function StudioEditorModal({ item, palette, theme, onChange, onClose, not
                 <section className="space-y-3">
                   <h3 className="text-sm font-bold">Wordmark</h3>
                   <div>
-                    <label className={label} htmlFor="wm-name">Teks wordmark</label>
-                    <input
-                      id="wm-name"
-                      className={field}
+                    <Input
+                      label="Teks wordmark"
                       value={wordmark.brandName}
                       maxLength={LIMITS.brandName}
                       onChange={(e) => {
@@ -184,60 +157,36 @@ export function StudioEditorModal({ item, palette, theme, onChange, onClose, not
                       }}
                     />
                   </div>
-                  <div>
-                    <label className={label} htmlFor="wm-split">
-                      Pemisah warna: “{wordmark.brandName.slice(0, wordmark.splitIndex)}” | “{wordmark.brandName.slice(wordmark.splitIndex)}”
-                    </label>
-                    <input
-                      id="wm-split"
-                      type="range"
-                      min={0}
-                      max={wordmark.brandName.length}
-                      value={Math.min(wordmark.splitIndex, wordmark.brandName.length)}
-                      onChange={(e) => setWordmark({ splitIndex: Number(e.target.value) })}
-                      className="w-full accent-indigo-500"
-                    />
-                  </div>
+                  <Slider
+                    size="sm"
+                    label={`Pemisah warna: “${wordmark.brandName.slice(0, wordmark.splitIndex)}” | “${wordmark.brandName.slice(wordmark.splitIndex)}”`}
+                    min={0}
+                    max={wordmark.brandName.length}
+                    step={1}
+                    value={Math.min(wordmark.splitIndex, wordmark.brandName.length)}
+                    format={(v) => String(v)}
+                    onChange={(v) => setWordmark({ splitIndex: v })}
+                  />
                   <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className={label} htmlFor="wm-font">Font</label>
-                      <select id="wm-font" className={field} value={wordmark.fontFamily} onChange={(e) => setWordmark({ fontFamily: e.target.value as FontFamily })}>
-                        {FONTS.map((f) => <option key={f}>{f}</option>)}
-                      </select>
-                    </div>
-                    <div>
-                      <label className={label} htmlFor="wm-weight">Ketebalan</label>
-                      <select id="wm-weight" className={field} value={wordmark.fontWeight} onChange={(e) => setWordmark({ fontWeight: Number(e.target.value) as 700 | 800 })}>
-                        <option value={700}>Bold 700</option>
-                        <option value={800}>ExtraBold 800</option>
-                      </select>
-                    </div>
+                    <Select size="sm" label="Font" value={wordmark.fontFamily} options={FONTS.map((f) => ({ value: f, label: f }))} onChange={(e) => setWordmark({ fontFamily: e.target.value as FontFamily })} />
+                    <Select size="sm" label="Ketebalan" value={String(wordmark.fontWeight)} options={[{ value: '700', label: 'Bold 700' }, { value: '800', label: 'ExtraBold 800' }]} onChange={(e) => setWordmark({ fontWeight: Number(e.target.value) as 700 | 800 })} />
                   </div>
-                  <div>
-                    <label className={label} htmlFor="wm-ls">Letter spacing: {wordmark.letterSpacing.toFixed(3)}em</label>
-                    <input id="wm-ls" type="range" min={-0.08} max={0.1} step={0.005} value={wordmark.letterSpacing} onChange={(e) => setWordmark({ letterSpacing: Number(e.target.value) })} className="w-full accent-indigo-500" />
-                  </div>
-                  <div>
-                    <label className={label} htmlFor="wm-scale">Ukuran ikon: {Math.round(wordmark.iconScale * 100)}%</label>
-                    <input id="wm-scale" type="range" min={0.65} max={1} step={0.01} value={wordmark.iconScale} onChange={(e) => setWordmark({ iconScale: Number(e.target.value) })} className="w-full accent-indigo-500" />
-                  </div>
+                  <Slider size="sm" label="Letter spacing" min={-0.08} max={0.1} step={0.005} value={wordmark.letterSpacing} format={(v) => `${v.toFixed(3)}em`} onChange={(v) => setWordmark({ letterSpacing: v })} />
+                  <Slider size="sm" label="Ukuran ikon" min={0.65} max={1} step={0.01} value={wordmark.iconScale} format={(v) => `${Math.round(v * 100)}%`} onChange={(v) => setWordmark({ iconScale: v })} />
                   <fieldset>
-                    <legend className={label}>Latar App Icon</legend>
+                    <legend className="mb-1 text-xs font-medium">Latar App Icon</legend>
                     <div className="flex flex-wrap gap-2">
                       {BADGES.map((b) => (
-                        <button
+                        <Button
                           key={b.id}
                           type="button"
+                          size="sm"
+                          variant={wordmark.badgeBg === b.id ? 'primary' : 'outline'}
                           aria-pressed={wordmark.badgeBg === b.id}
                           onClick={() => setWordmark({ badgeBg: b.id })}
-                          className={`rounded-full border px-3 py-1.5 text-xs font-medium ${
-                            wordmark.badgeBg === b.id
-                              ? 'border-indigo-500 bg-indigo-500 text-white'
-                              : 'border-slate-300 text-slate-600 dark:border-slate-700 dark:text-slate-300'
-                          }`}
                         >
                           {b.label}
-                        </button>
+                        </Button>
                       ))}
                     </div>
                   </fieldset>
@@ -248,54 +197,38 @@ export function StudioEditorModal({ item, palette, theme, onChange, onClose, not
             {tab === 'refine' && (
               <>
                 <section>
-                  <label className={label} htmlFor="refine-ins">Instruksi revisi</label>
-                  <textarea
-                    id="refine-ins"
+                  <Textarea
+                    label="Instruksi revisi"
                     rows={3}
                     maxLength={LIMITS.instruction}
-                    className={field}
                     value={instruction}
                     placeholder="contoh: buat sudut lebih membulat dan garis lebih tebal"
                     onChange={(e) => setInstruction(e.target.value)}
                   />
                   <div className="mt-2 flex flex-wrap gap-2">
                     {REFINE_CHIPS.map((c) => (
-                      <button
-                        key={c}
-                        type="button"
-                        disabled={refining}
-                        onClick={() => refine(c)}
-                        className="rounded-full border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-indigo-400 disabled:opacity-50 dark:border-slate-700 dark:text-slate-200"
-                      >
+                      <Button key={c} type="button" size="sm" variant="outline" disabled={refining} onClick={() => refine(c)}>
                         {c}
-                      </button>
+                      </Button>
                     ))}
                   </div>
                 </section>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    disabled={refining || !instruction.trim()}
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    variant="primary"
+                    loading={refining}
+                    disabled={!instruction.trim()}
+                    leftIcon={<Sparkles className="h-4 w-4" />}
                     onClick={() => refine(instruction)}
-                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-3 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
                   >
-                    {refining ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
                     {refining ? 'Merevisi…' : 'Terapkan Revisi'}
-                  </button>
-                  <button
-                    type="button"
-                    disabled={concept.history.length === 0 || refining}
-                    onClick={undo}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2.5 text-sm font-medium disabled:opacity-40 dark:border-slate-700"
-                  >
-                    <Undo2 className="h-4 w-4" /> Undo ({concept.history.length})
-                  </button>
+                  </Button>
+                  <Button variant="outline" disabled={concept.history.length === 0 || refining} onClick={undo} leftIcon={<Undo2 className="h-4 w-4" />}>
+                    Undo ({concept.history.length})
+                  </Button>
                 </div>
                 {lastSummary && (
-                  <p className="rounded-lg bg-emerald-50 p-3 text-xs text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100">
-                    <Check className="mr-1 inline h-3.5 w-3.5" />
-                    {lastSummary}
-                  </p>
+                  <Alert tone="success" size="sm" title={lastSummary} />
                 )}
               </>
             )}
@@ -303,14 +236,11 @@ export function StudioEditorModal({ item, palette, theme, onChange, onClose, not
             {tab === 'raw' && (
               <>
                 <section>
-                  <label className={label} htmlFor="raw-svg">
-                    innerSvg (viewBox 0 0 64 64, token {'{{PRIMARY}} {{ACCENT}} {{MUTED}}'})
-                  </label>
-                  <textarea
-                    id="raw-svg"
+                  <Textarea
+                    label="innerSvg (viewBox 0 0 64 64, token {{PRIMARY}} {{ACCENT}} {{MUTED}})"
                     rows={12}
                     spellCheck={false}
-                    className={`${field} font-[family-name:var(--font-mono-brand)] text-xs`}
+                    className="font-[family-name:var(--font-mono-brand)] text-xs"
                     value={rawDraft ?? concept.innerSvg}
                     onChange={(e) => setRawDraft(e.target.value.slice(0, LIMITS.svg))}
                   />
@@ -326,38 +256,33 @@ export function StudioEditorModal({ item, palette, theme, onChange, onClose, not
                   )}
                 </section>
                 <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
+                  <Button
+                    variant="primary"
                     disabled={!draftClean}
+                    leftIcon={<Check className="h-4 w-4" />}
                     onClick={() => {
                       if (!draftClean) return;
                       commitSvg(draftClean);
                       setRawDraft(null);
                       notify('Kode SVG diterapkan');
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
                   >
-                    <Check className="h-4 w-4" /> Terapkan
-                  </button>
-                  <button
-                    type="button"
-                    disabled={concept.history.length === 0}
-                    onClick={undo}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium disabled:opacity-40 dark:border-slate-700"
-                  >
-                    <Undo2 className="h-4 w-4" /> Undo
-                  </button>
-                  <button
-                    type="button"
+                    Terapkan
+                  </Button>
+                  <Button variant="outline" disabled={concept.history.length === 0} onClick={undo} leftIcon={<Undo2 className="h-4 w-4" />}>
+                    Undo
+                  </Button>
+                  <Button
+                    variant="outline"
+                    leftIcon={<RotateCcw className="h-4 w-4" />}
                     onClick={() => {
                       if (item.originalSvg !== concept.innerSvg) commitSvg(item.originalSvg);
                       setRawDraft(null);
                       notify('Dikembalikan ke versi awal');
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium dark:border-slate-700"
                   >
-                    <RotateCcw className="h-4 w-4" /> Reset ke Versi Awal
-                  </button>
+                    Reset ke Versi Awal
+                  </Button>
                 </div>
               </>
             )}

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { IconButton } from 'velune-ui';
+import { Button, ColorPicker, IconButton } from 'velune-ui';
 import { Moon, Palette as PaletteIcon, Sun } from 'lucide-react';
 import { PALETTES } from '@/data/palettes';
 import type { PaletteId, ThemeMode } from '@/types/logo';
@@ -53,31 +53,24 @@ export function Header({ theme, onToggleTheme, paletteId, onPalette, custom, onC
                 style={{ background: `linear-gradient(135deg, ${p.light.primary} 50%, ${p.light.accent} 50%)` }}
               />
             ))}
-            <button
-              type="button"
+            <Button
+              size="sm"
+              variant={paletteId === 'custom' ? 'primary' : 'ghost'}
+              aria-expanded={open}
+              leftIcon={<PaletteIcon className="h-3.5 w-3.5" />}
               onClick={() => {
                 onPalette('custom');
                 setOpen((o) => !o);
               }}
-              aria-expanded={open}
-              className={`flex h-6 items-center gap-1 rounded-full px-2 text-xs font-medium transition ${
-                paletteId === 'custom'
-                  ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
-                  : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
-              }`}
             >
-              <PaletteIcon className="h-3.5 w-3.5" /> Custom
-            </button>
+              Custom
+            </Button>
             {open && (
               <div className="absolute right-0 top-full z-40 mt-2 w-56 rounded-xl border border-slate-200 bg-white p-3 shadow-xl dark:border-slate-700 dark:bg-slate-900">
-                <label className="mb-2 flex items-center justify-between text-xs">
-                  Primary
-                  <input type="color" value={custom.primary} onChange={(e) => onCustom({ ...custom, primary: e.target.value })} className="h-7 w-12 cursor-pointer rounded border-0 bg-transparent" />
-                </label>
-                <label className="flex items-center justify-between text-xs">
-                  Accent
-                  <input type="color" value={custom.accent} onChange={(e) => onCustom({ ...custom, accent: e.target.value })} className="h-7 w-12 cursor-pointer rounded border-0 bg-transparent" />
-                </label>
+                <div className="space-y-2">
+                  <ColorPicker label="Primary" size="sm" value={custom.primary} onChange={(hex) => onCustom({ ...custom, primary: hex })} />
+                  <ColorPicker label="Accent" size="sm" value={custom.accent} onChange={(hex) => onCustom({ ...custom, accent: hex })} />
+                </div>
               </div>
             )}
           </div>
