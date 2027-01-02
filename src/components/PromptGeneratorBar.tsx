@@ -1,7 +1,7 @@
 'use client';
 
 import { Sparkles } from 'lucide-react';
-import { Button, Input } from 'velune-ui';
+import { Button, Input, Textarea } from 'velune-ui';
 import { EXAMPLES, LIMITS, STYLES } from '@/data/styles';
 import type { VisualStyle } from '@/types/logo';
 
@@ -26,63 +26,65 @@ export function PromptGeneratorBar({ form, onChange, onGenerate, loading }: Prop
         e.preventDefault();
         if (canGo) onGenerate();
       }}
-      className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-800 dark:bg-slate-900/50"
+      className="space-y-4"
     >
-      <div className="grid gap-3 md:grid-cols-[1fr_2fr]">
-        <Input
-            label="Nama Brand"
-            value={form.brandName}
-            maxLength={LIMITS.brandName}
-            placeholder="contoh: RakitStack"
-            onChange={(e) => onChange({ ...form, brandName: e.target.value })}
-          />
-        <Input
-            label="Deskripsi Singkat / Konsep"
-            value={form.description}
-            maxLength={LIMITS.description}
-            placeholder="contoh: Platform rekomendasi tech stack untuk developer pemula"
-            onChange={(e) => onChange({ ...form, description: e.target.value })}
-          />
-      </div>
+      <Input
+        label="Nama brand"
+        value={form.brandName}
+        maxLength={LIMITS.brandName}
+        placeholder="contoh: RakitStack"
+        onChange={(e) => onChange({ ...form, brandName: e.target.value })}
+      />
+      <Textarea
+        label="Deskripsi singkat"
+        rows={3}
+        value={form.description}
+        maxLength={LIMITS.description}
+        placeholder="contoh: Platform rekomendasi tech stack untuk developer pemula"
+        onChange={(e) => onChange({ ...form, description: e.target.value })}
+      />
 
-      <div className="mt-3">
-        <span className="mb-1.5 block text-sm font-medium">Gaya Visual</span>
-        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Gaya visual">
+      <fieldset>
+        <legend className="mb-2 text-sm font-semibold">Gaya visual</legend>
+        <div className="divide-y divide-line overflow-hidden rounded-lg border border-line bg-panel">
           {STYLES.map((s) => (
-            <Button
+            <label
               key={s.id}
-              type="button"
-              size="sm"
-              variant={form.style === s.id ? 'primary' : 'outline'}
-              role="radio"
-              aria-checked={form.style === s.id}
-              title={s.hint}
-              onClick={() => onChange({ ...form, style: s.id })}
+              className="flex cursor-pointer items-start gap-3 px-3 py-2.5 has-checked:bg-signal/10 has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-signal"
             >
-              {s.label}
-            </Button>
+              <input
+                type="radio"
+                name="style"
+                className="mt-0.5 h-4 w-4 shrink-0 accent-signal"
+                checked={form.style === s.id}
+                onChange={() => onChange({ ...form, style: s.id })}
+              />
+              <span className="text-sm leading-snug">
+                <span className="block font-medium">{s.label}</span>
+                <span className="block text-xs text-ink-2">{s.hint}</span>
+              </span>
+            </label>
           ))}
         </div>
-      </div>
+      </fieldset>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-          <span>Coba contoh:</span>
-          {EXAMPLES.map((ex) => (
-            <Button
-              key={ex.label}
-              type="button"
-              size="sm"
-              variant="ghost"
-              onClick={() => onChange({ brandName: ex.brandName, description: ex.description, style: ex.style })}
-            >
-              {ex.label}
-            </Button>
-          ))}
-        </div>
-        <Button type="submit" variant="primary" disabled={!canGo} loading={loading} leftIcon={<Sparkles className="h-4 w-4" />}>
-          {loading ? 'AI sedang merancang…' : 'Generate 3 Konsep dengan AI'}
-        </Button>
+      <Button type="submit" variant="primary" fullWidth disabled={!canGo} loading={loading} leftIcon={<Sparkles className="h-4 w-4" />}>
+        {loading ? 'AI sedang merancang…' : 'Buat 3 konsep'}
+      </Button>
+
+      <div className="flex flex-wrap items-center gap-2 text-xs text-ink-2">
+        <span className="w-full">Atau mulai dari contoh:</span>
+        {EXAMPLES.map((ex) => (
+          <Button
+            key={ex.label}
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => onChange({ brandName: ex.brandName, description: ex.description, style: ex.style })}
+          >
+            {ex.label}
+          </Button>
+        ))}
       </div>
     </form>
   );

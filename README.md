@@ -4,8 +4,10 @@ Pembuat logo vektor SVG berbasis AI dengan alur **Generate → Edit → Uji → 
 
 - **Generate**: 3 konsep logo SVG (`viewBox="0 0 64 64"`) lengkap dengan filosofi & kecocokan penggunaan (Bahasa Indonesia).
 - **Studio Editor**: ubah warna (color picker), wordmark (font, split warna, letter-spacing, ukuran ikon, latar App Icon), **AI Refine** dengan Undo, dan edit kode SVG mentah.
-- **Uji keterbacaan**: preview 16px (favicon), 32px (app), 64px (badge) di tema Dark/Light.
+- **Uji keterbacaan**: preview 16, 32, dan 64px di latar terang dan gelap sekaligus.
 - **Ekspor**: copy/download `.svg` (ikon & full lockup) dan komponen **React JSX**.
+
+Panduan desain (token, tipografi, tata letak): [DESIGN.md](DESIGN.md).
 
 Stack: Next.js (App Router) · TypeScript · Tailwind CSS · lucide-react · `@google/genai` / `@anthropic-ai/sdk`.
 
@@ -55,7 +57,7 @@ Favicon aplikasi dilayani otomatis dari `src/app/icon.svg` dan `src/app/apple-ic
 ```
 src/app/api/{generate,refine}/route.ts   Endpoint AI (validasi, sanitasi, fallback mock)
 src/lib/                                  aiClient, sanitizeSvg, svgBuilder, exports, downloadSvg, mock
-src/components/                           Header, PromptGeneratorBar, ConceptCard, StudioEditorModal, CodeViewerModal, Toast
+src/components/                           Header, PromptGeneratorBar, ConceptStage, PaletteSwitcher, StudioEditorModal, CodeViewerModal, Toast
 src/data/, src/types/                     Palet, gaya, konsep awal, tipe
 src/app/icon.svg, apple-icon.png          Favicon & icon aplikasi
 brand/                                    Aset logo siap unduh

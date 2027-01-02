@@ -1,10 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Info } from 'lucide-react';
+import { Alert } from 'velune-ui';
 import { Header } from '@/components/Header';
 import { PromptGeneratorBar, type PromptForm } from '@/components/PromptGeneratorBar';
-import { ConceptCard, ConceptSkeleton } from '@/components/ConceptCard';
+import { ConceptStage, StageSkeleton } from '@/components/ConceptStage';
 import { CodeViewerModal } from '@/components/CodeViewerModal';
 import { StudioEditorModal } from '@/components/StudioEditorModal';
 import { Toast, type ToastState } from '@/components/Toast';
@@ -40,10 +40,12 @@ export default function Home() {
   const [items, setItems] = useState<ConceptItem[]>(() => toItems(DEFAULT_CONCEPTS, DEFAULT_BRAND.brandName));
   const [loading, setLoading] = useState(false);
   const [demoMode, setDemoMode] = useState(false);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [codeId, setCodeId] = useState<string | null>(null);
   const [toast, setToast] = useState<ToastState | null>(null);
   const [hydrated, setHydrated] = useState(false);
+  const stageRef = useRef<HTMLDivElement>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Muat tema & proyek terakhir dari localStorage (hanya di klien).
@@ -110,6 +112,8 @@ export default function Home() {
 
   const generate = async () => {
     setLoading(true);
+    // Di layar sempit hasil ada di bawah form, jadi bawa pengguna ke sana.
+    if (window.innerWidth < 1024) stageRef.current?.scrollIntoView();
     try {
       const res = await fetch('/api/generate', {
         method: 'POST',
@@ -119,6 +123,7 @@ export default function Home() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'Generate gagal.');
       setItems(toItems(data.concepts as LogoConcept[], form.brandName.trim()));
+      setSelectedId(null);
       setDemoMode(Boolean(data.mock));
       notify(data.mock ? 'Mode Demo: API key belum diatur' : '3 konsep baru siap!');
     } catch (e) {
@@ -131,56 +136,48 @@ export default function Home() {
   const updateItem = (next: ConceptItem) =>
     setItems((list) => list.map((it) => (it.concept.id === next.concept.id ? next : it)));
 
+  const selected =
+    items.find((i) => i.concept.id === selectedId) ?? items.find((i) => i.concept.recommended) ?? items[0];
   const editing = items.find((i) => i.concept.id === editingId) ?? null;
   const coding = items.find((i) => i.concept.id === codeId) ?? null;
 
   return (
     <div className="min-h-screen">
-      <Header
-        theme={theme}
-        onToggleTheme={toggleTheme}
-        paletteId={paletteId}
-        onPalette={setPaletteId}
-        custom={custom}
-        onCustom={setCustom}
-      />
+      <Header theme={theme} onToggleTheme={toggleTheme} />
 
-      <main className="mx-auto max-w-6xl space-y-6 px-4 py-6">
-        <section>
-          <h1 className="font-[family-name:var(--font-jakarta)] text-2xl font-extrabold tracking-tight sm:text-3xl">
+      <main className="mx-auto grid max-w-[1360px] gap-6 px-4 py-6 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-8 lg:px-6">
+        <div className="space-y-5 lg:sticky lg:top-20 lg:self-start">
+          <h1 className="font-display text-[26px] font-extrabold leading-tight tracking-tight text-balance">
             Rancang identitas vektor dalam hitungan menit
           </h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            Generate dengan AI, edit real-time, uji di ukuran kecil, lalu ekspor SVG/JSX siap pakai.
-          </p>
-        </section>
+          <PromptGeneratorBar form={form} onChange={setForm} onGenerate={generate} loading={loading} />
+        </div>
 
-        <PromptGeneratorBar form={form} onChange={setForm} onGenerate={generate} loading={loading} />
-
-        {demoMode && (
-          <div className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-50 p-3 text-xs text-amber-900 dark:bg-amber-950/50 dark:text-amber-200">
-            <Info className="mt-0.5 h-4 w-4 shrink-0" />
-            <span>
-              <strong>Mode Demo:</strong> hasil ini contoh bawaan karena <code>GEMINI_API_KEY</code> / <code>ANTHROPIC_API_KEY</code> belum diatur di <code>.env.local</code>.
-            </span>
-          </div>
-        )}
-
-        <section aria-busy={loading} className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {loading
-            ? [0, 1, 2].map((i) => <ConceptSkeleton key={i} />)
-            : items.map((item) => (
-                <ConceptCard
-                  key={item.concept.id}
-                  item={item}
-                  colors={resolveColors(palette, theme, item.overrides)}
-                  theme={theme}
-                  onEdit={() => setEditingId(item.concept.id)}
-                  onCode={() => setCodeId(item.concept.id)}
-                  notify={notify}
-                />
-              ))}
-        </section>
+        <div ref={stageRef} aria-busy={loading} className="min-w-0 scroll-mt-20 space-y-4 max-lg:min-h-dvh">
+          {demoMode && (
+            <Alert tone="warning" size="sm" title="Mode Demo">
+              Konsep ini contoh bawaan karena GEMINI_API_KEY atau ANTHROPIC_API_KEY belum diatur di server.
+            </Alert>
+          )}
+          {loading ? (
+            <StageSkeleton />
+          ) : (
+            <ConceptStage
+              items={items}
+              selected={selected}
+              onSelect={setSelectedId}
+              palette={palette}
+              paletteId={paletteId}
+              onPalette={setPaletteId}
+              custom={custom}
+              onCustom={setCustom}
+              theme={theme}
+              onEdit={() => setEditingId(selected.concept.id)}
+              onCode={() => setCodeId(selected.concept.id)}
+              notify={notify}
+            />
+          )}
+        </div>
       </main>
 
       {editing && (

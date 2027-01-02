@@ -2,7 +2,8 @@
 
 import { useId, useMemo } from 'react';
 import { buildFullSvg, buildIconSvg } from '@/lib/svgBuilder';
-import type { ColorTokens, ThemeMode, WordmarkConfig } from '@/types/logo';
+import { resolveColors } from '@/data/palettes';
+import type { ColorOverrides, ColorTokens, Palette, ThemeMode, WordmarkConfig } from '@/types/logo';
 
 interface Props {
   inner: string;
@@ -33,36 +34,38 @@ export function LogoPreview({ inner, colors, wordmark, theme, variant, size, cla
   );
 }
 
-/** Strip uji keterbacaan: 16px favicon, 32px app, 64px badge. */
-export function SizeStrip({
+/** Uji keterbacaan 16/32/64px, di latar terang dan gelap sekaligus. */
+export function SizeTest({
   inner,
-  colors,
+  palette,
+  overrides,
   wordmark,
-  theme,
-}: Omit<Props, 'variant' | 'size' | 'className'>) {
-  const items = [
-    { px: 16, label: 'Favicon 16px' },
-    { px: 32, label: 'App 32px' },
-    { px: 64, label: 'Badge 64px' },
-  ];
+}: {
+  inner: string;
+  palette: Palette;
+  overrides: ColorOverrides;
+  wordmark: WordmarkConfig;
+}) {
   return (
-    <div className="grid grid-cols-3 gap-2">
-      {items.map((it) => (
+    <div className="grid grid-cols-2 overflow-hidden rounded-lg border border-line">
+      {(['light', 'dark'] as const).map((mode) => (
         <div
-          key={it.px}
-          className="flex flex-col items-center gap-2 rounded-lg border border-slate-200 bg-white/60 px-2 py-3 dark:border-slate-800 dark:bg-slate-900/60"
+          key={mode}
+          className={`flex items-end justify-evenly gap-2 px-2 py-4 ${mode === 'dark' ? 'bg-[#141518] text-[#a3a9b4]' : 'bg-white text-[#565d69]'}`}
         >
-          <div className="flex h-16 items-center justify-center">
-            <LogoPreview
-              inner={inner}
-              colors={colors}
-              wordmark={wordmark}
-              theme={theme}
-              variant="icon"
-              size={it.px}
-            />
-          </div>
-          <span className="text-[11px] text-slate-500 dark:text-slate-400">{it.label}</span>
+          {[16, 32, 64].map((px) => (
+            <div key={px} className="flex flex-col items-center gap-2">
+              <LogoPreview
+                inner={inner}
+                colors={resolveColors(palette, mode, overrides)}
+                wordmark={wordmark}
+                theme={mode}
+                variant="icon"
+                size={px}
+              />
+              <span className="font-mono text-[11px]">{px}</span>
+            </div>
+          ))}
         </div>
       ))}
     </div>

@@ -18,7 +18,6 @@ const space = Space_Grotesk({
 const mono = JetBrains_Mono({
   variable: "--font-mono-brand",
   subsets: ["latin"],
-  weight: ["700", "800"],
 });
 
 export const metadata: Metadata = {
@@ -40,7 +39,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="min-h-full bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+      <body className="min-h-full bg-canvas text-ink">
         <ToastProvider>{children}</ToastProvider>
       </body>
     </html>
